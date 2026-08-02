@@ -1,0 +1,40 @@
+name: build-windows-exe
+on:
+  push:
+    paths:
+      - 'batch_remove_windows.py'
+      - 'build_exe.ps1'
+      - '.github/workflows/**'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        shell: powershell
+        run: |
+          python -m venv .venv
+          .\.venv\Scripts\Activate.ps1
+          pip install --upgrade pip
+          pip install rembg pillow tqdm pyinstaller
+
+      - name: Build exe with PyInstaller
+        shell: powershell
+        run: |
+          .\.venv\Scripts\Activate.ps1
+          pyinstaller --onefile --console --name batch_remove_windows batch_remove_windows.py
+
+      - name: Upload exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: batch_remove_windows_exe
+          path: dist\batch_remove_windows.exe
